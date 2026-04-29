@@ -1,18 +1,59 @@
 import React, { useState, useEffect } from "react";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { db } from "../../firebase";
 import { doc, onSnapshot } from "firebase/firestore";
 
+const DEFAULT_HERO_CONTENT = {
+  heroHeadline: "Find Clothes that matches your style",
+  heroDescription:
+    "Browse the latest styles without waiting for the first network response.",
+  heroBanner: "",
+  brands: [],
+};
+
+const HeroBannerImage = ({ src }) => {
+  const [imageLoading, setImageLoading] = useState(true);
+
+  if (!src) {
+    return null;
+  }
+
+  return (
+    <div className="relative min-h-80 md:min-h-130">
+      {imageLoading && (
+        <div className="absolute inset-0 flex items-center justify-center rounded-3xl bg-black/5">
+          <div className="h-10 w-10 rounded-full border-4 border-black/10 border-t-black animate-spin" />
+        </div>
+      )}
+
+      <img
+        src={src}
+        alt="Hero Banner"
+        loading="eager"
+        fetchPriority="high"
+        onLoad={() => setImageLoading(false)}
+        onError={() => setImageLoading(false)}
+        className={`w-full h-auto object-cover md:scale-125 md:translate-y-12 mix-blend-darken transition-opacity duration-300 ${
+          imageLoading ? "opacity-0" : "opacity-100"
+        }`}
+      />
+    </div>
+  );
+};
+
 const Hero = () => {
-  const [content, setContent] = useState(null);
+  const [content, setContent] = useState(DEFAULT_HERO_CONTENT);
 
   useEffect(() => {
     const docRef = doc(db, "site_content", "home_page");
 
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
-        setContent(docSnap.data());
+        setContent({
+          ...DEFAULT_HERO_CONTENT,
+          ...docSnap.data(),
+        });
       } else {
         console.log("No such document!");
       }
@@ -20,13 +61,6 @@ const Hero = () => {
 
     return () => unsubscribe();
   }, []);
-
-  if (!content)
-    return (
-      <div className="h-screen flex items-center justify-center">
-        Loading...
-      </div>
-    );
 
   return (
     <section className="bg-[#F2F0F1]">
@@ -72,11 +106,7 @@ const Hero = () => {
           <Star className="absolute top-10 right-4 text-black w-16 h-16 md:w-24 md:h-24 fill-black animate-pulse" />
           <Star className="absolute top-1/2 left-0 text-black w-8 h-8 md:w-12 md:h-12 fill-black" />
 
-          <img
-            src={content.heroBanner}
-            alt="Hero Banner"
-            className="w-full h-auto object-cover md:scale-125 md:translate-y-12 mix-blend-darken"
-          />
+          <HeroBannerImage key={content.heroBanner || "empty"} src={content.heroBanner} />
         </div>
       </div>
 
