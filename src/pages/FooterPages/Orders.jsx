@@ -3,14 +3,14 @@ import { ChevronRight, Package, ExternalLink, RefreshCw, X, MapPin, CreditCard, 
 import { Link, useNavigate } from 'react-router-dom';
 import { db, auth } from '../../firebase';
 import { doc, onSnapshot, collection, query, where, orderBy, deleteDoc } from 'firebase/firestore';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { onAuthStateChanged } from 'firebase/auth';
 
 import { addToCart, clearCart } from '../../redux/reducer/cartReducer'; 
 
 const Orders = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const cartItems = useSelector(state => state.cart.items);
   
   const [siteData, setSiteData] = useState({
     pageTitle: "Order History",
@@ -39,11 +39,17 @@ const Orders = () => {
 
 
   useEffect(() => {
-    const unsubscribeAuth = auth.onAuthStateChanged((currentUser) => {
+    let unsubContent = () => {};
+    let unsubOrders = () => {};
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
+      unsubContent();
+      unsubOrders();
+
       if (currentUser) {
       
         const contentRef = doc(db, "site_content", "orders");
-        const unsubContent = onSnapshot(contentRef, (snap) => {
+        unsubContent = onSnapshot(contentRef, (snap) => {
           if (snap.exists()) setSiteData(prev => ({ ...prev, ...snap.data() }));
         });
 
@@ -54,7 +60,7 @@ const Orders = () => {
           orderBy("createdAt", "desc")
         );
 
-        const unsubOrders = onSnapshot(q, (snapshot) => {
+        unsubOrders = onSnapshot(q, (snapshot) => {
           const ordersData = snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data(),
@@ -64,19 +70,21 @@ const Orders = () => {
           }));
           setOrders(ordersData);
           setLoading(false);
-        }, (error) => {
-          console.error("Firestore Error:", error);
+        }, () => {
+          console.error("Firestore Error");
           setLoading(false);
         });
-
-        return () => { unsubContent(); unsubOrders(); };
       } else {
         setLoading(false);
         navigate('/login');
       }
     });
 
-    return () => unsubscribeAuth();
+    return () => {
+      unsubscribeAuth();
+      unsubContent();
+      unsubOrders();
+    };
   }, [navigate]);
 
   // --- 3. ACTIONS ---
@@ -93,7 +101,7 @@ const Orders = () => {
     if (window.confirm("Remove this order from history?")) {
       try {
         await deleteDoc(doc(db, "orders", orderId));
-      } catch (error) {
+      } catch {
         alert("Error deleting order.");
       }
     }

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { auth, db } from '../../firebase';
-import { doc, getDoc, updateDoc, setDoc, onSnapshot, collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, setDoc, onSnapshot, collection, query, where, getDocs } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { useDispatch } from 'react-redux';
 import Orders from '../../pages/FooterPages/Orders';
@@ -34,6 +34,35 @@ const Account = () => {
     });
     return () => unsubSettings();
   }, []);
+
+  // --- Fetch Payments & Latest Shipping Address from Orders ---
+  async function fetchPaymentsAndAddress(uid) {
+    try {
+      // Simple query (ziyada stable hai index issues ke baghair)
+      const q = query(
+        collection(db, "orders"), 
+        where("userId", "==", uid)
+      );
+      
+      const querySnapshot = await getDocs(q);
+      const orders = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+      // Sort manually in JS to avoid Firebase Index requirements
+      const sortedOrders = orders.sort((a, b) => b.createdAt?.seconds - a.createdAt?.seconds);
+
+      setUserPayments(sortedOrders);
+
+      if (sortedOrders.length > 0) {
+        const latestOrder = sortedOrders[0];
+        // Dono paths check karein jo aapke checkout form mein ho sakte hain
+        const addr = latestOrder.customerDetails || latestOrder.shippingAddress;
+        setCheckoutAddress(addr);
+        console.log("Found Address:", addr); // Debugging ke liye
+      }
+    } catch {
+      console.log("Error fetching data");
+    }
+  }
 
   // Auth and User Data
   useEffect(() => {
@@ -65,42 +94,15 @@ const Account = () => {
     });
     return () => unsubscribe();
   }, [navigate]);
-
-  // --- Fetch Payments & Latest Shipping Address from Orders ---
-  const fetchPaymentsAndAddress = async (uid) => {
-    try {
-      // Simple query (ziyada stable hai index issues ke baghair)
-      const q = query(
-        collection(db, "orders"), 
-        where("userId", "==", uid)
-      );
-      
-      const querySnapshot = await getDocs(q);
-      const orders = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-      // Sort manually in JS to avoid Firebase Index requirements
-      const sortedOrders = orders.sort((a, b) => b.createdAt?.seconds - a.createdAt?.seconds);
-
-      setUserPayments(sortedOrders);
-
-      if (sortedOrders.length > 0) {
-        const latestOrder = sortedOrders[0];
-        // Dono paths check karein jo aapke checkout form mein ho sakte hain
-        const addr = latestOrder.customerDetails || latestOrder.shippingAddress;
-        setCheckoutAddress(addr);
-        console.log("Found Address:", addr); // Debugging ke liye
-      }
-    } catch (error) {
-      console.log("Error fetching data", error);
-    }
-  };
   const handleLogout = async () => {
     if(window.confirm("Are you sure?")) {
         try {
           await signOut(auth);
           dispatch({ type: 'LOGOUT' });
           navigate('/login');
-        } catch (error) { alert("Error logging out."); }
+        } catch {
+          alert("Error logging out.");
+        }
     }
   };
 
@@ -113,7 +115,9 @@ const Account = () => {
       });
       setIsEditing(false);
       alert("Profile Updated!");
-    } catch (error) { alert("Error updating profile."); }
+    } catch {
+      alert("Error updating profile.");
+    }
   };
 
   if (loading) return <div className="h-screen flex items-center justify-center font-black italic text-xl animate-pulse">LOADING ACCOUNT...</div>;

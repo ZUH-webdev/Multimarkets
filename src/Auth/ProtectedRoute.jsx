@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 
 const ProtectedRoute = ({ children, adminOnly = false }) => {
-  const user = useSelector((state) => state.user);
+  const user = useSelector((state) => state.user.user);
 
   if (!user) {
     return <Navigate to="/login" replace />;

@@ -29,7 +29,8 @@ export default function ProductGrid({ category = "casual", filters = {} }) {
   }, [activeCategory]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(timer);
   }, [filters, category]);
 
   const filteredProducts = products.filter(item => {
@@ -72,9 +73,6 @@ export default function ProductGrid({ category = "casual", filters = {} }) {
     }
     return match;
   });
-  console.log("Filter color:", filters.color);
-console.log("Products colors:", products.map(p => p.color));
-
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;

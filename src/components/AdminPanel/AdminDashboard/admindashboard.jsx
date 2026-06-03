@@ -20,7 +20,7 @@ const AdminDashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const user = useSelector((state) => state.user);
+  const user = useSelector((state) => state.user.user);
 
   const menuItems = [
     { id: "siteSettings", label: "Website Editor", icon: "🌐" },

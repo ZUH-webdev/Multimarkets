@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db,storage } from '../../../firebase';
 import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 import {
   Save, Layout, Truck, Briefcase, Info, Image as ImageIcon,
@@ -71,7 +72,9 @@ const PageContentEditor = () => {
     try {
       await setDoc(doc(db, "site_content", pageId), { ...content, lastUpdated: new Date() }, { merge: true });
       alert(` ${pageId.toUpperCase()} UI Updated Successfully!`);
-    } catch (e) { alert(" Firebase Error!"); }
+    } catch {
+      alert(" Firebase Error!");
+    }
     setLoading(false);
   };
 

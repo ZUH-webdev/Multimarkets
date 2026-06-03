@@ -35,7 +35,8 @@ const NewArrivals = () => {
   const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(timer);
   }, [sortBy]);
 
   return (

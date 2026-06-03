@@ -10,7 +10,7 @@ import {
 
 const SiteSettings = () => {
   const [loading, setLoading] = useState(false);
-  const [resetKey, setResetKey] = useState(Date.now());
+  const [resetKey, setResetKey] = useState(() => Date.now());
   const [brandText, setBrandText] = useState("");
   const [heroHeadline, setHeroHeadline] = useState("");
   const [heroDescription, setHeroDescription] = useState("");

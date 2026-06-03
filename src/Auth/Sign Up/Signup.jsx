@@ -28,18 +28,17 @@ const Signup = () => {
       const userRef = doc(db, "users", user.uid);
       const userDoc = await getDoc(userRef);
 
+      const existingData = userDoc.exists() ? userDoc.data() : {};
       const userData = {
         uid: user.uid,
-        name: user.displayName,
-        email: user.email,
-        photoURL: user.photoURL, 
-        role: "user",
-        createdAt: new Date()
+        name: existingData.name || user.displayName || "User",
+        email: existingData.email || user.email || "",
+        photoURL: existingData.photoURL || user.photoURL || "",
+        role: existingData.role || "user",
+        createdAt: existingData.createdAt || new Date()
       };
 
-      if (!userDoc.exists()) {
-        await setDoc(userRef, userData);
-      }
+      await setDoc(userRef, userData, { merge: true });
 
       dispatch({ type: "SET_USER", payload: userData });
       navigate("/");

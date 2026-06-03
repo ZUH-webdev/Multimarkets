@@ -1,12 +1,10 @@
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "../../firebase";
+import { useDispatch } from "react-redux";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { auth, db } from "../../firebase";
 
 const CartLoader = () => {
   const dispatch = useDispatch();
-  const items = useSelector((state) => state.items);
-
 useEffect(() => {
   const finalUserId = auth.currentUser?.uid; 
   if (!finalUserId) return;

@@ -18,9 +18,9 @@
 // };
 
 
-import { addToCartAction } from "../../redux/reducer/cartReducer"; // Apna correct path dein
+import { addToCartAction } from "../../redux/action/CartAction";
 
-const handleAddToCart = (product, dispatch) => {
+export const handleAddToCart = (product, dispatch) => {
   const cartItem = {
     cartId: Date.now(),
     id: product.id,

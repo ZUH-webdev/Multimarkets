@@ -52,7 +52,7 @@ const Support = () => {
       });
       alert("Message sent successfully!");
       setFormData({ name: "", email: "", subject: "Order Tracking", message: "" });
-    } catch (err) {
+    } catch {
       alert("Error sending message.");
     }
     setIsSubmitting(false);

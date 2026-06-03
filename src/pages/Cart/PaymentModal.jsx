@@ -10,11 +10,16 @@ const PaymentModal = ({ isOpen, onClose, orderId }) => {
 
   useEffect(() => {
     if (isOpen) {
-      setIsProcessing(true);
+      const resetTimer = setTimeout(() => {
+        setIsProcessing(true);
+      }, 0);
       const timer = setTimeout(() => {
         setIsProcessing(false);
       }, 2000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(resetTimer);
+        clearTimeout(timer);
+      };
     }
   }, [isOpen]);
 

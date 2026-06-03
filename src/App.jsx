@@ -40,6 +40,7 @@ import FaqsPage from "./pages/ProductDetailPage/FAQs"
 import ProductReview from "./pages/ProductDetailPage/Rating&Review/ProductReview"
 import ReviewCard from "./pages/ProductDetailPage/Rating&Review/ReviewCard"
 import DetailPage from "../src/pages/ProductDetailPage/Productpages/Detailpage";
+import ProtectedRoute from "./Auth/ProtectedRoute";
 
 
 const AppContent = () => {
@@ -74,9 +75,9 @@ const AppContent = () => {
         <Route path="/delivery" element={<Delivery />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
-        <Route path="/account" element={<Account />} />
+        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
         <Route path="/manage-deliveries" element={<ManageDeliveries />} />
-        <Route path="/orders" element={<Orders />} />
+        <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/ebooks" element={<Ebook />} />
         <Route path="/tutorials" element={<Tutorial />} />
@@ -84,9 +85,9 @@ const AppContent = () => {
         <Route path="/playlist" element={<PlaylistPage />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<AdminDashboard />} />
-        <Route path="/add-product" element={<AddProducts />} />
-        <Route path="/add-category" element={<AddCategory />} />
+        <Route path="/dashboard" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
+        <Route path="/add-product" element={<ProtectedRoute adminOnly><AddProducts /></ProtectedRoute>} />
+        <Route path="/add-category" element={<ProtectedRoute adminOnly><AddCategory /></ProtectedRoute>} />
         <Route path='/categorypage' element={<CasualProducts/>}/>
         <Route path="/faqspage" element={<FaqsPage />} />
         <Route path="/productreview" element={<ProductReview />} />

@@ -44,7 +44,7 @@ const NavbarEditor = () => {
       if (data.secure_url) {
         setNavData({ ...navData, logoUrl: data.secure_url });
       }
-    } catch (err) {
+    } catch {
       alert("Logo upload failed!");
     } finally {
       setUploading(false);

@@ -46,7 +46,7 @@ const ProductList = () => {
       if (data.secure_url) {
         setCurrentProduct({ ...currentProduct, image: data.secure_url });
       }
-    } catch (err) {
+    } catch {
       alert("Image upload failed!");
     } finally {
       setUploading(false);

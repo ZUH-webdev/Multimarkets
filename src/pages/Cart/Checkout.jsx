@@ -9,8 +9,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const Checkout = () => {
 
-  const userState = useSelector((state) => state.user);
-  const user = userState?.user || userState;
+  const user = useSelector((state) => state.user.user);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -49,11 +48,7 @@ const Checkout = () => {
     setFormData((prevData) => ({ ...prevData, [name]: value }));
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-  };
-
-  const handleContinue = async (e) => {
+  const handleContinue = async () => {
     const { firstName, lastName, email, phone, city, state, zipcode, address } = formData;
 
    

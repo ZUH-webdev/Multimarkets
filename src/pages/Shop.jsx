@@ -57,7 +57,8 @@ const Shop = () => {
   });
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(timer);
   }, [activeCategory, priceRange]);
 
   const indexOfLastProduct = currentPage * productsPerPage;

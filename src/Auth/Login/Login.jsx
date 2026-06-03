@@ -30,30 +30,20 @@ const Login = () => {
       const userRef = doc(db, "users", user.uid);
       const userDoc = await getDoc(userRef);
 
-      let userData;
+      const existingData = userDoc.exists() ? userDoc.data() : {};
+      const userData = {
+        uid: user.uid,
+        name: existingData.name || user.displayName || "User",
+        email: existingData.email || user.email || "",
+        photoURL: user.photoURL || existingData.photoURL || "",
+        role: existingData.role || "user"
+      };
 
-      if (!userDoc.exists()) {
-        userData = {
-          uid: user.uid,
-          name: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          role: "user"
-        };
-        await setDoc(userRef, userData);
-      } else {
-        const existingData = userDoc.data();
-        await setDoc(userRef, { photoURL: user.photoURL }, { merge: true });
-        userData = { ...existingData, photoURL: user.photoURL };
-      }
+      await setDoc(userRef, userData, { merge: true });
 
       dispatch({ type: "SET_USER", payload: userData });
 
-      if (userData.role === "admin") {
-        navigate("/dashboard");
-      } else {
-        navigate("/");
-      }
+      navigate("/");
 
     } catch (err) {
       alert("Error: " + err.message);
@@ -71,16 +61,18 @@ const Login = () => {
       
       const userDoc = await getDoc(doc(db, "users", user.uid));
       
-      if (userDoc.exists()) {
-        const userData = userDoc.data();
-        dispatch({ type: "SET_USER", payload: userData });
+      const existingData = userDoc.exists() ? userDoc.data() : {};
+      const userData = {
+        uid: user.uid,
+        name: existingData.name || user.displayName || "User",
+        email: existingData.email || user.email || "",
+        photoURL: existingData.photoURL || user.photoURL || "",
+        role: existingData.role || "user"
+      };
 
-        if (userData.role === "admin") {
-          navigate("/dashboard");
-        } else {
-          navigate("/");
-        }
-      }
+      await setDoc(doc(db, "users", user.uid), userData, { merge: true });
+      dispatch({ type: "SET_USER", payload: userData });
+      navigate("/");
     } catch (err) {
       alert("Login Error: " + err.message);
     } finally {

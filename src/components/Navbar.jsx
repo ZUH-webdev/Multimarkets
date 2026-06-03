@@ -13,14 +13,13 @@ import { collection, getDocs, doc, onSnapshot } from "firebase/firestore";
 
 const Navbar = () => {
   const cartCount = useSelector((state) => state.cart.cartCount);
-  const user = useSelector((state) => state.user);
+  const user = useSelector((state) => state.user.user);
   
   
   const [navSettings, setNavSettings] = useState(null); 
   
   const [isOpen, setIsOpen] = useState(false);
-  const [isBannerVisible, setIsBannerVisible] = useState(true);
-  const [showBanner, setShowBanner] = useState(false);
+  const [showBanner, setShowBanner] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
@@ -41,7 +40,6 @@ const Navbar = () => {
 
 
   useEffect(() => {
-    setShowBanner(true);
     const fetchProducts = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "products"));
@@ -89,21 +87,12 @@ const Navbar = () => {
     }
   };
 
-  const handleSelection = (path) => {
-    setIsOpen(false);
-    setShowDropdown(false);
-    setSearchQuery("");
-    navigate(path);
-  };
-
   return (
     <>
-      {isBannerVisible && (
-        <div className={`bg-black text-white text-xs md:text-sm h-10 md:h-12 flex items-center justify-center relative z-[60] transition-all duration-300 ${showBanner ? "max-h-12 opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}>
-          <span>Sign up and get 20% off. <Link to="/signup" className="font-bold underline ml-1">Sign Up Now</Link></span>
-          <span onClick={() => setShowBanner(false)} className="absolute right-4 cursor-pointer"><X size={18} /></span>
-        </div>
-      )}
+      <div className={`bg-black text-white text-xs md:text-sm h-10 md:h-12 flex items-center justify-center relative z-[60] transition-all duration-300 ${showBanner ? "max-h-12 opacity-100" : "max-h-0 opacity-0 overflow-hidden"}`}>
+        <span>Sign up and get 20% off. <Link to="/signup" className="font-bold underline ml-1">Sign Up Now</Link></span>
+        <span onClick={() => setShowBanner(false)} className="absolute right-4 cursor-pointer"><X size={18} /></span>
+      </div>
 
       <nav className="bg-white sticky top-0 z-50 border-b border-gray-100 py-4 md:py-6">
         <div className="container mx-auto px-4 md:px-10 flex items-center justify-between gap-4">
